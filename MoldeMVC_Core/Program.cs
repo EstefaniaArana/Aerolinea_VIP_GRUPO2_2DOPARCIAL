@@ -64,8 +64,8 @@ if (!string.IsNullOrEmpty(googleId) && !string.IsNullOrEmpty(googleSecreto))
 {
     builder.Services.AddAuthentication().AddGoogle(o =>
     {
-        o.ClientId = googleId;
-        o.ClientSecret = googleSecreto;
+        o.ClientId = 748336863210 - 58ktlo51kjopjlirepp7u3257ik9648j.apps.googleusercontent.com;
+        o.ClientSecret = GOCSPX - qdPNFjSDdYYe_tCh5xiPjtPuk4kk;
     });
 }
 
