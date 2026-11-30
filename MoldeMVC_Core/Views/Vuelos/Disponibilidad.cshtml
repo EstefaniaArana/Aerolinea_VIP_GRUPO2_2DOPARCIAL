@@ -4,7 +4,7 @@
     string? motivo = ViewBag.Motivo;
 }
 
-@* PANTALLA 7: consulta de disponibilidad (mapa de asientos) *@
+@* PANTALLA 7: consulta de disponibilidad (mapa de asientos) por color *@
 <h1>Disponibilidad · @Model.Codigo</h1>
 <p class="lead">@Model.DiaTexto @Model.FechaTexto · @Model.HorarioTexto · @Model.CiudadesTexto</p>
 <p>Aeronave: @Model.AeronaveTexto · Precio: @Model.PrecioTexto · Estado: <span class="badge @Reloj.ClaseEstado(Model.Estado)">@Reloj.Bonito(Model.Estado)</span></p>
