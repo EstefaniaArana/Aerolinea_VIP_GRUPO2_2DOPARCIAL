@@ -1,0 +1,34 @@
+@model Vuelo
+@{
+    ViewData["Title"] = "Detalle del vuelo";
+}
+
+<h1>Vuelo @Model.Codigo · @Model.RutaTexto</h1>
+<hr />
+<div class="row">
+    <div class="col-md-7">
+        <dl class="row">
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.FechaOperacion)</dt><dd class="col-sm-8">@Model.DiaTexto @Model.FechaTexto</dd>
+            <dt class="col-sm-4">Horario</dt><dd class="col-sm-8">@Model.HorarioTexto</dd>
+            <dt class="col-sm-4">Origen</dt><dd class="col-sm-8">@Model.Ruta.Origen.Nombre (@Model.Ruta.Origen.Localidad)</dd>
+            <dt class="col-sm-4">Destino</dt><dd class="col-sm-8">@Model.Ruta.Destino.Nombre (@Model.Ruta.Destino.Localidad)</dd>
+            <dt class="col-sm-4">Precio</dt><dd class="col-sm-8">@Model.PrecioTexto</dd>
+            <dt class="col-sm-4">Aeronave</dt><dd class="col-sm-8">@Model.AeronaveTexto</dd>
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Estado)</dt><dd class="col-sm-8">@Reloj.Bonito(Model.Estado)</dd>
+            <dt class="col-sm-4">Disponibilidad</dt><dd class="col-sm-8"><span class="badge @Model.ClaseDisponibilidad">@Model.DisponibilidadTexto</span></dd>
+        </dl>
+    </div>
+    <div class="col-md-5">
+        <table class="table table-sm">
+            <thead><tr><th>Asiento</th><th>Ubicación</th><th>Estado</th></tr></thead>
+            <tbody>
+                @foreach (var a in Model.Asientos)
+                {
+                    <tr><td>@a.Codigo</td><td class="small">@a.Ubicacion</td><td><span class="badge @a.ClaseEstado">@a.EstadoTexto</span></td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<a asp-action="Edit" asp-route-id="@Model.Id">Modificar</a> |
+<a asp-action="Index">Volver a la lista</a>

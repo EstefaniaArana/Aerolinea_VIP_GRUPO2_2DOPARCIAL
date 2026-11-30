@@ -1,0 +1,61 @@
+@model List<Pasajero>
+@{
+    ViewData["Title"] = "Datos de los pasajeros";
+}
+
+@* PANTALLA 9: registro de datos del pasajero (validación cliente + servidor) *@
+<h1>Datos de los pasajeros</h1>
+<p class="text-muted">El titular de la cuenta puede ser distinto de las personas que viajan. Los campos con * son obligatorios.</p>
+
+<form asp-action="Resumen" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    @for (int i = 0; i < Model.Count; i++)
+    {
+        <fieldset class="card mb-3">
+            <legend class="card-header h6">Pasajero @(i + 1)</legend>
+            <div class="card-body row g-3">
+                <div class="col-md-4">
+                    <label asp-for="@Model[i].TipoDocumento.Codigo" class="form-label">Tipo de documento *</label>
+                    <select asp-for="@Model[i].TipoDocumento.Codigo" class="form-select" asp-items="ViewBag.Tipos"></select>
+                    <span asp-validation-for="@Model[i].TipoDocumento.Codigo" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="@Model[i].NumeroDocumento" class="form-label">Número de documento *</label>
+                    <input asp-for="@Model[i].NumeroDocumento" class="form-control" />
+                    <span asp-validation-for="@Model[i].NumeroDocumento" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="@Model[i].FechaNacimiento" class="form-label"></label>
+                    <input asp-for="@Model[i].FechaNacimiento" class="form-control" type="date" />
+                    <span asp-validation-for="@Model[i].FechaNacimiento" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="@Model[i].Nombres" class="form-label">Nombres *</label>
+                    <input asp-for="@Model[i].Nombres" class="form-control" />
+                    <span asp-validation-for="@Model[i].Nombres" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="@Model[i].Apellidos" class="form-label">Apellidos *</label>
+                    <input asp-for="@Model[i].Apellidos" class="form-control" />
+                    <span asp-validation-for="@Model[i].Apellidos" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="@Model[i].Correo" class="form-label"></label>
+                    <input asp-for="@Model[i].Correo" class="form-control" />
+                    <span asp-validation-for="@Model[i].Correo" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="@Model[i].Telefono" class="form-label"></label>
+                    <input asp-for="@Model[i].Telefono" class="form-control" />
+                    <span asp-validation-for="@Model[i].Telefono" class="text-danger"></span>
+                </div>
+            </div>
+        </fieldset>
+    }
+    <button type="submit" class="btn btn-primary">Guardar datos y continuar</button>
+    <a href="javascript:history.back()" class="btn btn-link">Regresar</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

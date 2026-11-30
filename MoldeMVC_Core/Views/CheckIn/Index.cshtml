@@ -1,0 +1,46 @@
+@model Reserva?
+@{
+    ViewData["Title"] = "Check-in";
+}
+
+@* PANTALLA 15: check-in en línea *@
+<h1>Check-in en línea</h1>
+<p class="text-muted">Disponible desde @Asignacion.HorasAperturaCheckIn h hasta @Asignacion.HorasCierreCheckIn h antes de la salida, para reservas pagadas.</p>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-auto"><label for="codigo" class="form-label">Código de reserva *</label><input id="codigo" name="codigo" value="@ViewBag.Codigo" class="form-control" required placeholder="RV00000001" /></div>
+    <div class="col-auto"><label for="documento" class="form-label">Documento del pasajero *</label><input id="documento" name="documento" value="@ViewBag.Documento" class="form-control" required /></div>
+    <div class="col-auto"><button type="submit" class="btn btn-primary">Buscar</button></div>
+</form>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+@if (Model != null)
+{
+    DateTime ahora = ViewBag.Ahora;
+    <form asp-action="Confirmar" method="post">
+        <input type="hidden" name="codigo" value="@Model.CodigoReserva" />
+        <input type="hidden" name="documento" value="@ViewBag.Documento" />
+        <table class="table align-middle">
+            <thead><tr><th></th><th>Pasajero</th><th>Vuelo</th><th>Asiento</th><th>Check-in</th><th>Observación</th></tr></thead>
+            <tbody>
+                @foreach (var a in Model.Asignaciones)
+                {
+                    string? motivo = a.MotivoNoElegibleCheckIn(Model, ahora);
+                    <tr>
+                        <td>@if (motivo == null) { <input type="checkbox" name="asignaciones" value="@a.Id" class="form-check-input" aria-label="Elegir" /> }</td>
+                        <td>@a.Pasajero?.NombreCompleto</td>
+                        <td>@a.Vuelo?.Texto</td>
+                        <td>@a.AsientoTexto</td>
+                        <td>@a.CheckInTexto</td>
+                        <td class="@(motivo == null ? "text-success" : "text-muted")">@(motivo ?? "Elegible")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <button type="submit" class="btn btn-primary">Confirmar check-in</button>
+    </form>
+}

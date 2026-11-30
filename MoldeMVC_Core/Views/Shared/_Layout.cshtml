@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Aerolínea VIP</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        // El menú se arma según el rol del usuario (RF-005)
+        bool esAdmin = User.IsInRole(RolesSistema.Superusuario) || User.IsInRole(RolesSistema.Administrador);
+        bool esPersonal = esAdmin || User.IsInRole(RolesSistema.Counter);
+        bool conSesion = User.Identity?.IsAuthenticated == true;
+    }
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-vip mb-4">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">✈ AEROLÍNEA VIP</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                        aria-controls="menuPrincipal" aria-expanded="false" aria-label="Mostrar menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="menuPrincipal">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Vuelos" asp-action="Buscar">Vuelos</a></li>
+                        @if (conSesion)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Reservas" asp-action="MisReservas">Mis reservas</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="CheckIn" asp-action="Index">Check-in</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Comprobantes" asp-action="Index">Comprobantes</a></li>
+                        }
+                        @if (esPersonal)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Counter" asp-action="Index">Counter</a></li>
+                        }
+                        @if (esAdmin)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Administración</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Admin" asp-action="Index">Dashboard</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Vuelo" asp-action="Index">Vuelos</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Itinerario" asp-action="Index">Itinerarios</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Ruta" asp-action="Index">Rutas y frecuencias</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Aeropuerto" asp-action="Index">Aeropuertos</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Aeronave" asp-action="Index">Aeronaves</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Pasajero" asp-action="Index">Pasajeros</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Reserva" asp-action="Index">Reservas</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Usuarios" asp-action="Index">Usuarios</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Roles" asp-action="Index">Gestión de roles</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Reportes" asp-action="Index">Reportes</a></li>
+                                </ul>
+                            </li>
+                        }
+                        else if (esPersonal)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Pasajero" asp-action="Index">Pasajeros</a></li>
+                        }
+                    </ul>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @* Mensajes de resultado de cualquier pantalla *@
+            @if (TempData["Ok"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["Ok"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; @DateTime.Now.Year - Aerolínea VIP · Grupo 02 · ESPE - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

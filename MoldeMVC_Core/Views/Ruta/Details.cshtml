@@ -1,0 +1,25 @@
+@model Ruta
+@{
+    ViewData["Title"] = "Detalle de ruta";
+}
+
+<h1>Ruta @Model.Texto</h1>
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">Origen</dt><dd class="col-sm-9">@Model.Origen.Nombre (@Model.Origen.Localidad)</dd>
+    <dt class="col-sm-3">Destino</dt><dd class="col-sm-9">@Model.Destino.Nombre (@Model.Destino.Localidad)</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.TarifaReferencial)</dt><dd class="col-sm-9">@Model.TarifaTexto</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Activa)</dt><dd class="col-sm-9">@(Model.Activa ? "Sí" : "No")</dd>
+</dl>
+<h2 class="h5">Frecuencias (embebidas)</h2>
+<table class="table table-sm w-auto">
+    <thead><tr><th>Id</th><th>Día</th><th>Salida</th><th>Llegada</th><th>Activa</th></tr></thead>
+    <tbody>
+        @foreach (var f in Model.Frecuencias)
+        {
+            <tr><td>@f.IdSql</td><td>@Ruta.Dias[f.DiaSemana]</td><td>@Ruta.Hora(f.HoraSalida)</td><td>@Ruta.Hora(f.HoraLlegada)</td><td>@(f.Activa ? "Sí" : "No")</td></tr>
+        }
+    </tbody>
+</table>
+<a asp-action="Edit" asp-route-id="@Model.Id">Editar</a> |
+<a asp-action="Index">Volver a la lista</a>

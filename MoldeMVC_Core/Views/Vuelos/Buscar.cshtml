@@ -1,0 +1,53 @@
+@model List<Ruta>
+@{
+    ViewData["Title"] = "Búsqueda de vuelos";
+}
+
+@* PANTALLA 5: búsqueda de vuelos *@
+<h1>Búsqueda de vuelos</h1>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div id="errores" class="alert alert-danger" role="alert" style="display:none;"></div>
+        <form id="formBusqueda" asp-action="Resultados" method="get"
+              data-destinos-url="@Url.Action("Destinos")" data-hoy="@ViewBag.Hoy" data-destino-inicial="@ViewBag.Destino">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="origen" class="form-label">Origen *</label>
+                    <select id="origen" name="origen" class="form-select" asp-items="ViewBag.Origenes"></select>
+                </div>
+                <div class="col-md-3">
+                    <label for="destino" class="form-label">Destino *</label>
+                    <select id="destino" name="destino" class="form-select"><option value="">Seleccionar destino</option></select>
+                </div>
+                <div class="col-md-3">
+                    <label for="fecha" class="form-label">Fecha de salida *</label>
+                    <input type="date" id="fecha" name="fecha" class="form-control" min="@ViewBag.Hoy" value="@ViewBag.Fecha" />
+                </div>
+                <div class="col-md-3">
+                    <label for="pasajeros" class="form-label">Pasajeros * (1 a 7)</label>
+                    <input type="number" id="pasajeros" name="pasajeros" class="form-control" min="1" max="7" value="@ViewBag.Pasajeros" />
+                </div>
+            </div>
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary btn-lg">Buscar vuelos</button>
+                <button type="button" id="btnLimpiar" class="btn btn-link btn-lg text-dark text-decoration-none">Limpiar filtros</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<h2 class="h5">Días de operación</h2>
+<table class="table table-sm table-striped w-auto">
+    <thead><tr><th>Ruta</th><th>Días</th><th>Tarifa</th></tr></thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr><td>@r.TextoLargo</td><td>@r.DiasTexto</td><td>@r.TarifaTexto</td></tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script src="~/js/busqueda.js" asp-append-version="true"></script>
+}

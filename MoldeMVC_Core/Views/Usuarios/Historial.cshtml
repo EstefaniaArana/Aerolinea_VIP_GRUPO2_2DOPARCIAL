@@ -1,0 +1,28 @@
+@model List<Reserva>
+@{
+    ViewData["Title"] = "Historial";
+}
+
+<h1>Historial de @ViewBag.Usuario</h1>
+<table class="table table-sm">
+    <thead><tr><th>Código</th><th>Creada</th><th>Viaje</th><th>Ruta</th><th>Total</th><th>Estado</th><th>Compra</th></tr></thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td><a asp-controller="Reserva" asp-action="Details" asp-route-id="@r.Id">@r.CodigoReserva</a></td>
+                <td>@r.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@r.FechaViajeTexto</td>
+                <td>@r.RutaTexto</td>
+                <td>@r.TotalTexto</td>
+                <td>@Reloj.Bonito(r.Estado)</td>
+                <td>@r.EstadoCompra</td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (Model.Count == 0)
+{
+    <p class="text-muted">El usuario no tiene reservas.</p>
+}
+<a asp-action="Index" class="btn btn-link">Volver a la lista</a>

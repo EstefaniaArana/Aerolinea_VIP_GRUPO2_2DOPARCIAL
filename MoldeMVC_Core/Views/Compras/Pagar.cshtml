@@ -1,0 +1,139 @@
+@model Reserva
+@{
+    ViewData["Title"] = "Compra y pago";
+    var errores = ViewBag.Errores as List<string>;
+    var metodos = (List<Catalogo>)ViewBag.Metodos;
+    var marcas = (List<Catalogo>)ViewBag.Marcas;
+    string metodoElegido = ViewBag.MetodoElegido ?? metodos.FirstOrDefault()?.Codigo ?? "TARJETA_CREDITO";
+    string? marcaElegida = ViewBag.MarcaElegida;
+}
+
+@* PANTALLA 11: proceso de compra y pago (simulado, académico) *@
+<h1>Pago de la reserva @Model.CodigoReserva</h1>
+<div class="alert alert-info" role="status">Simulación académica: no se realizan cobros reales.</div>
+
+@if (Model.Compra != null && Model.Compra.Intentos > 0)
+{
+    <div class="alert alert-warning">Intentos de pago anteriores: @Model.Compra.Intentos (último: @Reloj.Bonito(Model.Compra.Pagos.Last().Estado)).</div>
+}
+@if (errores != null)
+{
+    <div class="alert alert-danger" role="alert"><ul class="mb-0">@foreach (var e in errores) { <li>@e</li> }</ul></div>
+}
+<div id="erroresPago" class="alert alert-danger" role="alert" style="display:none;"></div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <form asp-action="Pagar" method="post" id="formPago" novalidate>
+            <input type="hidden" name="id" value="@Model.Id" />
+            <input type="hidden" name="clave" value="@ViewBag.Clave" />
+
+            @* Método de pago (catálogo MetodoPago) *@
+            <h2 class="h4">Método de pago *</h2>
+            <div class="mb-4">
+                @foreach (var m in metodos)
+                {
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="metodoPago" id="metodo_@m.Codigo" value="@m.Codigo"
+                               data-texto="@m.Descripcion" checked="@(m.Codigo == metodoElegido)" />
+                        <label class="form-check-label" for="metodo_@m.Codigo">@m.Descripcion</label>
+                    </div>
+                }
+            </div>
+
+            @* Marca de la tarjeta (catálogo MarcaTarjeta): longitud del número y del código *@
+            <h2 class="h4">Marca de la tarjeta *</h2>
+            <div class="marca-tarjeta d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Marca de la tarjeta">
+                @foreach (var m in marcas)
+                {
+                    <input type="radio" class="btn-check" name="marcaTarjeta" id="marca_@m.Codigo" value="@m.Codigo" autocomplete="off"
+                           data-texto="@m.Descripcion" data-longitud="@(m.LongitudNumero ?? 16)" data-cvv="@(m.LongitudCodigoSeguridad ?? 3)"
+                           checked="@(m.Codigo == marcaElegida)" />
+                    <label class="btn btn-outline-primary" for="marca_@m.Codigo">@m.Descripcion</label>
+                }
+            </div>
+
+            <div class="mb-3 col-md-8">
+                <label for="numeroTarjeta" class="form-label">Número de tarjeta *</label>
+                <input id="numeroTarjeta" name="numeroTarjeta" class="form-control" placeholder="0000 0000 0000 0000" maxlength="19" autocomplete="off" inputmode="numeric" />
+                <div class="form-text">Solo números. La cantidad de dígitos depende de la marca.</div>
+            </div>
+            <div class="mb-3 col-md-8">
+                <label for="nombreTitular" class="form-label">Nombre del titular *</label>
+                <input id="nombreTitular" name="nombreTitular" class="form-control" placeholder="Como aparece en la tarjeta" value="@ViewBag.Titular" />
+            </div>
+            <div class="row">
+                <div class="col-md-5 mb-3">
+                    <label for="vencimiento" class="form-label">Vencimiento *</label>
+                    <input id="vencimiento" name="vencimiento" class="form-control" placeholder="MM/AA" maxlength="5" autocomplete="off" />
+                </div>
+                <div class="col-md-5 mb-3">
+                    <label for="cvv" class="form-label">Código de seguridad *</label>
+                    <input id="cvv" name="cvv" type="password" class="form-control" placeholder="•••" maxlength="4" autocomplete="off" inputmode="numeric" />
+                    <div class="form-text">3 dígitos (4 en American Express).</div>
+                </div>
+            </div>
+
+            <button type="button" id="btnPagar" class="btn btn-primary btn-lg">Pagar</button>
+            <a asp-controller="Reservas" asp-action="Gestionar" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-lg">Volver</a>
+        </form>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header fw-bold">Resumen de compra</div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-6">Reserva</dt><dd class="col-6">@Model.CodigoReserva</dd>
+                    <dt class="col-6">Estado</dt><dd class="col-6">Pendiente de pago</dd>
+                    <dt class="col-6">Vence</dt><dd class="col-6">@Model.VenceTexto</dd>
+                </dl>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Pasajero</th><th>Vuelo</th><th>Asiento</th><th class="text-end">USD</th></tr></thead>
+                    <tbody>
+                        @foreach (var a in Model.Asignaciones)
+                        {
+                            <tr>
+                                <td>@a.Pasajero?.Apellidos.Split(' ')[0] @a.Pasajero?.Nombres.Split(' ')[0]</td>
+                                <td>@a.Vuelo?.FechaTexto @a.Vuelo?.Salida.ToString("HH:mm") · @a.Vuelo?.RutaTexto</td>
+                                <td>@a.AsientoTexto</td>
+                                <td class="text-end">@a.ImporteTramo.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot><tr><th colspan="3">Total</th><th class="text-end">@Model.Total.ToString("N2")</th></tr></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ALERTA DE CONFIRMACIÓN DEL PAGO (modal de Bootstrap) *@
+<div class="modal fade" id="modalPago" tabindex="-1" aria-labelledby="modalPagoTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h4" id="modalPagoTitulo">¿Está seguro de que desea realizar este pago?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-5">Monto total</dt><dd class="col-7">@Model.Total.ToString("N2")</dd>
+                    <dt class="col-5">Moneda</dt><dd class="col-7">USD</dd>
+                    <dt class="col-5">Reserva</dt><dd class="col-7">@Model.CodigoReserva</dd>
+                    <dt class="col-5">Método</dt><dd class="col-7" id="confMetodo"></dd>
+                    <dt class="col-5">Tarjeta</dt><dd class="col-7" id="confTarjeta"></dd>
+                    <dt class="col-5">Estado</dt><dd class="col-7">Pago simulado sin procesar</dd>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" id="btnConfirmarPago" class="btn btn-primary">Pagar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/pago.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,32 @@
+@model Aeronave
+@{
+    ViewData["Title"] = "Detalle de aeronave";
+    var vuelos = (List<Vuelo>)ViewBag.Vuelos;
+}
+
+<h1>Aeronave @Model.Matricula</h1>
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">Modelo</dt><dd class="col-sm-9">@Model.Modelo.Fabricante @Model.Modelo.Nombre</dd>
+    <dt class="col-sm-3">Capacidad</dt><dd class="col-sm-9">@Model.Modelo.CapacidadAsientos asientos</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Estado)</dt><dd class="col-sm-9">@Reloj.Bonito(Model.Estado)</dd>
+</dl>
+<div class="row">
+    <div class="col-md-6">
+        <h2 class="h5">Asientos (embebidos)</h2>
+        <table class="table table-sm">
+            <thead><tr><th>N.º</th><th>Código</th><th>Ubicación</th></tr></thead>
+            <tbody>@foreach (var a in Model.Asientos) { <tr><td>@a.NumeroAsiento</td><td>@a.Codigo</td><td>@a.Ubicacion</td></tr> }</tbody>
+        </table>
+    </div>
+    <div class="col-md-6">
+        <h2 class="h5">Próximas asignaciones</h2>
+        <table class="table table-sm">
+            <thead><tr><th>Vuelo</th><th>Fecha</th><th>Ruta</th><th>Horario</th></tr></thead>
+            <tbody>@foreach (var v in vuelos) { <tr><td>@v.Codigo</td><td>@v.FechaTexto</td><td>@v.RutaTexto</td><td>@v.HorarioTexto</td></tr> }</tbody>
+        </table>
+        @if (vuelos.Count == 0) { <p class="text-muted">Sin vuelos futuros.</p> }
+    </div>
+</div>
+<a asp-action="Edit" asp-route-id="@Model.Id">Editar</a> |
+<a asp-action="Index">Volver a la lista</a>

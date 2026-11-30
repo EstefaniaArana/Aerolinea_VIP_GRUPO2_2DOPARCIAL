@@ -1,0 +1,61 @@
+@model Reserva
+@{
+    ViewData["Title"] = "Gestión de reserva";
+    string? motivo = ViewBag.Motivo;
+}
+
+@* PANTALLA 14: gestión de reservas y cancelaciones *@
+<h1>Reserva @Model.CodigoReserva</h1>
+<dl class="row">
+    <dt class="col-sm-3">Estado</dt><dd class="col-sm-9"><span class="badge @Reloj.ClaseEstado(Model.Estado)">@Reloj.Bonito(Model.Estado)</span></dd>
+    <dt class="col-sm-3">Compra</dt><dd class="col-sm-9">@Model.EstadoCompra</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.FechaCreacion)</dt><dd class="col-sm-9">@Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</dd>
+    <dt class="col-sm-3">Ruta</dt><dd class="col-sm-9">@Model.RutaTexto</dd>
+    <dt class="col-sm-3">Total</dt><dd class="col-sm-9">@Model.TotalTexto</dd>
+</dl>
+
+<table class="table table-sm">
+    <thead><tr><th>Pasajero</th><th>Vuelo</th><th>Asiento</th><th>Importe</th><th>Estado</th><th>Check-in</th></tr></thead>
+    <tbody>
+        @foreach (var a in Model.Asignaciones)
+        {
+            <tr>
+                <td>@a.Pasajero?.NombreCompleto</td>
+                <td>@a.Vuelo?.Texto</td>
+                <td>@a.AsientoTexto</td>
+                <td>@a.ImporteTexto</td>
+                <td>@Reloj.Bonito(a.Estado)</td>
+                <td>@a.CheckInTexto</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="mb-3">
+    @if (Model.PuedePagar((DateTime)ViewBag.Ahora))
+    {
+        <a asp-controller="Compras" asp-action="Pagar" asp-route-id="@Model.Id" class="btn btn-vip">Pagar</a>
+    }
+    <a asp-controller="Compras" asp-action="Confirmacion" asp-route-id="@Model.Id" class="btn btn-outline-primary">Consultar compra</a>
+    <a asp-action="MisReservas" class="btn btn-link">Regresar</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="h5">Solicitar cancelación</h2>
+        @if (motivo != null)
+        {
+            <p class="text-muted mb-0">@motivo</p>
+        }
+        else
+        {
+            <p>Al cancelar, los asientos se liberan y, si la compra estaba pagada, el pago simulado se reversa con nota de crédito.</p>
+            <form asp-action="Cancelar" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <label for="motivo" class="form-label">Motivo de cancelación (10 a 300 caracteres) *</label>
+                <textarea id="motivo" name="motivo" class="form-control mb-2" rows="3" required minlength="10" maxlength="300"></textarea>
+                <button type="submit" class="btn btn-danger" data-confirmar="¿Confirma la cancelación de la reserva?">Confirmar cancelación</button>
+            </form>
+        }
+    </div>
+</div>

@@ -1,0 +1,18 @@
+@model Aeropuerto
+@{
+    ViewData["Title"] = "Eliminar aeropuerto";
+}
+
+<h1>Eliminar aeropuerto</h1>
+<h3 class="h5">¿Seguro que desea eliminar este aeropuerto?</h3>
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.CodigoIATA)</dt><dd class="col-sm-9">@Model.CodigoIATA</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Nombre)</dt><dd class="col-sm-9">@Model.Nombre</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Localidad)</dt><dd class="col-sm-9">@Model.Localidad</dd>
+</dl>
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-link">Volver a la lista</a>
+</form>

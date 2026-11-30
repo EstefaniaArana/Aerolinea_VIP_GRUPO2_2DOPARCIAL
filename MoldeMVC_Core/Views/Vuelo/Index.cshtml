@@ -1,0 +1,49 @@
+@model List<Vuelo>
+@{
+    ViewData["Title"] = "Vuelos";
+}
+
+@* PANTALLA 18: administración de vuelos e itinerarios *@
+<h1>Vuelos</h1>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Create" class="btn btn-primary">Crear vuelo</a>
+    <form asp-action="Generar" method="post" class="d-flex gap-2 align-items-center">
+        <label for="desdeGen" class="form-label mb-0">Crear programación de 7 días desde</label>
+        <input type="date" id="desdeGen" name="desde" value="@ViewBag.Lunes" class="form-control w-auto" required />
+        <button type="submit" class="btn btn-vip">Crear programación</button>
+    </form>
+    <a asp-controller="Itinerario" asp-action="Index" class="btn btn-outline-primary">Itinerarios</a>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-auto"><label class="form-label" for="desde">Desde</label><input type="date" id="desde" name="desde" value="@ViewBag.Desde" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label" for="hasta">Hasta</label><input type="date" id="hasta" name="hasta" value="@ViewBag.Hasta" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label" for="estado">Estado</label><select id="estado" name="estado" class="form-select" asp-items="ViewBag.Estados"><option value="">Todos</option></select></div>
+    <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Consultar</button></div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>Código</th><th>@Html.DisplayNameFor(m => m[0].FechaOperacion)</th><th>Ruta</th><th>Horario</th><th>Aeronave</th><th>Disponibilidad</th><th>@Html.DisplayNameFor(m => m[0].Estado)</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Codigo</td>
+                    <td>@item.DiaTexto @item.FechaTexto</td>
+                    <td>@item.RutaTexto</td>
+                    <td>@item.HorarioTexto</td>
+                    <td>@(item.Aeronave?.Matricula ?? "Sin aeronave")</td>
+                    <td><span class="badge @item.ClaseDisponibilidad">@item.DisponibilidadTexto</span></td>
+                    <td><span class="badge @Reloj.ClaseEstado(item.Estado)">@Reloj.Bonito(item.Estado)</span></td>
+                    <td class="text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@item.Id">Modificar</a> |
+                        <a asp-action="Details" asp-route-id="@item.Id">Consultar</a> |
+                        <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,49 @@
+@model List<Compra>
+@{
+    ViewData["Title"] = "Comprobantes";
+    var tipos = (List<Catalogo>)ViewBag.Tipos;
+    string? tipo = ViewBag.Tipo;
+}
+
+@* PANTALLA 16: visualización de comprobantes *@
+<h1>Comprobantes</h1>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-auto"><label for="codigo" class="form-label">Código de reserva</label><input id="codigo" name="codigo" value="@ViewBag.Codigo" class="form-control" /></div>
+    <div class="col-auto">
+        <label for="tipo" class="form-label">Tipo</label>
+        <select id="tipo" name="tipo" class="form-select">
+            <option value="">Todos</option>
+            @foreach (var t in tipos)
+            {
+                <option value="@t.Codigo" selected="@(t.Codigo == tipo)">@t.Codigo</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Filtrar</button></div>
+</form>
+
+<table class="table table-hover">
+    <thead><tr><th>Número</th><th>Tipo</th><th>Reserva</th><th>Fecha</th><th>Importe</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var compra in Model)
+        {
+            foreach (var c in compra.Comprobantes.Where(c => string.IsNullOrEmpty(tipo) || c.Tipo == tipo))
+            {
+                <tr>
+                    <td>@c.Numero</td>
+                    <td>@Reloj.Bonito(c.Tipo)</td>
+                    <td>@compra.Reserva?.CodigoReserva</td>
+                    <td>@c.FechaEmision.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@compra.ImporteTexto</td>
+                    <td><span class="badge @Reloj.ClaseEstado(c.Estado)">@Reloj.Bonito(c.Estado)</span></td>
+                    <td><a asp-action="Ver" asp-route-id="@compra.Id" asp-route-numero="@c.Numero" class="btn btn-sm btn-outline-primary">Visualizar</a></td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+@if (Model.Count == 0)
+{
+    <p class="text-muted">No hay comprobantes para mostrar.</p>
+}

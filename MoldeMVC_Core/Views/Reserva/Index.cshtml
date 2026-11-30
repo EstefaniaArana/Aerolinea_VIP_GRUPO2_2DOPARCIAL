@@ -1,0 +1,35 @@
+@model List<Reserva>
+@{
+    ViewData["Title"] = "Reservas";
+}
+
+@* PANTALLA 20: vista consolidada de reservas (administrador) *@
+<h1>Reservas</h1>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-auto"><label for="buscar" class="form-label">Código</label><input id="buscar" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="RV00000001" /></div>
+    <div class="col-auto"><label for="estado" class="form-label">Estado</label><select id="estado" name="estado" class="form-select" asp-items="ViewBag.Estados"><option value="">Todos</option></select></div>
+    <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Filtrar</button></div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead><tr><th>Código</th><th>Creada</th><th>Viaje</th><th>Ruta</th><th>Pasajeros</th><th>Total</th><th>Estado</th><th>Compra</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.CodigoReserva</td>
+                    <td>@r.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                    <td>@r.FechaViajeTexto</td>
+                    <td>@r.RutaTexto</td>
+                    <td>@r.CantidadPasajeros</td>
+                    <td>@r.TotalTexto</td>
+                    <td><span class="badge @Reloj.ClaseEstado(r.Estado)">@Reloj.Bonito(r.Estado)</span></td>
+                    <td>@r.EstadoCompra</td>
+                    <td><a asp-action="Details" asp-route-id="@r.Id">Detalle</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

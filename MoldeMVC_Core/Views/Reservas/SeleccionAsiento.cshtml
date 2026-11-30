@@ -1,0 +1,98 @@
+@model List<Vuelo>
+@{
+    ViewData["Title"] = "Selección de asientos";
+    int cantidad = ViewBag.Cantidad;
+}
+
+@* PANTALLA 8: selección de vuelo y asiento (vista horizontal del avión: proa a la izquierda) *@
+<h1>Selección de asientos</h1>
+<p>Elija <strong>@cantidad</strong> asiento(s) en cada vuelo. El primer pasajero recibirá el primer asiento, y así sucesivamente.</p>
+
+<form asp-action="DatosPasajeros" method="post" id="formAsientos">
+    <input type="hidden" name="cantidad" value="@cantidad" />
+
+    @foreach (var v in Model)
+    {
+        int filas = v.Asientos.Count == 0 ? 4 : v.Asientos.Max(a => a.Fila);
+        int libres = v.Asientos.Count(a => a.Libre);
+        <input type="hidden" name="vuelos" value="@v.Id" />
+
+        <div class="card mb-4 grupo-asientos" data-cantidad="@cantidad">
+            <div class="card-header fs-5">
+                <strong>@v.FechaTexto @v.Salida.ToString("HH:mm") · @v.RutaTexto</strong>
+                · <span class="contador">0 de @cantidad seleccionados</span>
+                · @libres asientos libres
+            </div>
+            <div class="card-body">
+                <div class="avion" style="--filas:@filas">
+                    <div class="avion-rotulo">◀ Proa (frente) · Lado derecho (D)</div>
+
+                    @* Fila superior: lado derecho (D) *@
+                    <div class="avion-fila">
+                        @for (int f = 1; f <= filas; f++)
+                        {
+                            var a = v.Asientos.FirstOrDefault(x => x.Fila == f && x.Lado == "D");
+                            if (a == null)
+                            {
+                                <div class="asiento asiento-vacio"></div>
+                            }
+                            else if (a.Libre)
+                            {
+                                <label class="asiento asiento-libre" title="@a.Ubicacion">
+                                    <input type="checkbox" name="asientos" value="@(v.Id + "|" + a.NumeroAsiento)" aria-label="Asiento @a.Codigo, @a.Ubicacion" />
+                                    @a.Codigo <small>Libre</small>
+                                </label>
+                            }
+                            else
+                            {
+                                <div class="asiento @a.ClaseEstado" title="@a.Ubicacion">@a.Codigo <small>@a.EstadoTexto</small></div>
+                            }
+                        }
+                    </div>
+
+                    <div class="avion-pasillo">PASILLO</div>
+
+                    @* Fila inferior: lado izquierdo (I). En la fila 1 está la puerta *@
+                    <div class="avion-fila">
+                        @for (int f = 1; f <= filas; f++)
+                        {
+                            var a = v.Asientos.FirstOrDefault(x => x.Fila == f && x.Lado == "I");
+                            if (a == null)
+                            {
+                                <div class="asiento @(f == 1 ? "asiento-puerta" : "asiento-vacio")">@(f == 1 ? "Puerta" : "")</div>
+                            }
+                            else if (a.Libre)
+                            {
+                                <label class="asiento asiento-libre" title="@a.Ubicacion">
+                                    <input type="checkbox" name="asientos" value="@(v.Id + "|" + a.NumeroAsiento)" aria-label="Asiento @a.Codigo, @a.Ubicacion" />
+                                    @a.Codigo <small>Libre</small>
+                                </label>
+                            }
+                            else
+                            {
+                                <div class="asiento @a.ClaseEstado" title="@a.Ubicacion">@a.Codigo <small>@a.EstadoTexto</small></div>
+                            }
+                        }
+                    </div>
+
+                    <div class="avion-rotulo mt-2">Lado izquierdo (I) · Cola ▶</div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <p class="leyenda">
+        <span class="badge badge-libre">Verde · Disponible</span>
+        <span class="badge badge-elegido">Azul · Elegido por usted</span>
+        <span class="badge badge-reservado">Morado · Reservado (pendiente de pago)</span>
+        <span class="badge badge-ocupado">Rojo · Ocupado (compra pagada)</span>
+    </p>
+    <div id="erroresAsientos" class="alert alert-danger" role="alert" style="display:none;"></div>
+
+    <button type="submit" class="btn btn-primary btn-lg">Continuar con los datos de los pasajeros</button>
+    <a href="javascript:history.back()" class="btn btn-outline-secondary btn-lg">Regresar</a>
+</form>
+
+@section Scripts {
+    <script src="~/js/asientos.js" asp-append-version="true"></script>
+}

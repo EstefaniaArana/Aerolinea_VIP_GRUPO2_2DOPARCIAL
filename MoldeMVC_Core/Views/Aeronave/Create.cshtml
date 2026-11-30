@@ -1,0 +1,43 @@
+@model Aeronave
+@{
+    ViewData["Title"] = "Registrar aeronave";
+}
+
+<h1>Registrar aeronave</h1>
+<hr />
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Create">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="mb-3">
+                <label asp-for="Matricula" class="form-label"></label>
+                <input asp-for="Matricula" class="form-control" placeholder="AV-04" />
+                <span asp-validation-for="Matricula" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Estado" class="form-label"></label>
+                <select asp-for="Estado" class="form-select" asp-items="ViewBag.Estados"></select>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Modelo.Fabricante" class="form-label">Fabricante</label>
+                <input asp-for="Modelo.Fabricante" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Modelo.Nombre" class="form-label">Modelo</label>
+                <input asp-for="Modelo.Nombre" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Modelo.CapacidadAsientos" class="form-label">Capacidad (máximo 7)</label>
+                <input asp-for="Modelo.CapacidadAsientos" class="form-control" min="1" max="7" />
+            </div>
+            <input type="hidden" asp-for="Modelo.IdSql" />
+            <p class="text-muted small">Los asientos se generan automáticamente según la distribución del Phenom 300E.</p>
+            <button type="submit" class="btn btn-primary">Registrar</button>
+            <a asp-action="Index" class="btn btn-link">Volver a la lista</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

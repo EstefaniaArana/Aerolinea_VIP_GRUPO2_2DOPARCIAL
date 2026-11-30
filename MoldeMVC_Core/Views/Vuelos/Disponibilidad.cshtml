@@ -1,0 +1,56 @@
+@model Vuelo
+@{
+    ViewData["Title"] = "Disponibilidad";
+    string? motivo = ViewBag.Motivo;
+}
+
+@* PANTALLA 7: consulta de disponibilidad (mapa de asientos) *@
+<h1>Disponibilidad · @Model.Codigo</h1>
+<p class="lead">@Model.DiaTexto @Model.FechaTexto · @Model.HorarioTexto · @Model.CiudadesTexto</p>
+<p>Aeronave: @Model.AeronaveTexto · Precio: @Model.PrecioTexto · Estado: <span class="badge @Reloj.ClaseEstado(Model.Estado)">@Reloj.Bonito(Model.Estado)</span></p>
+
+@{ int filas = Model.Asientos.Count == 0 ? 4 : Model.Asientos.Max(a => a.Fila); }
+<div class="row">
+    <div class="col-lg-7 mb-3">
+        @* Mapa horizontal del avión (solo consulta) *@
+        <div class="avion" style="--filas:@filas" aria-label="Mapa de asientos">
+            <div class="avion-rotulo">◀ Proa (frente) · Lado derecho (D)</div>
+            <div class="avion-fila">
+                @for (int f = 1; f <= filas; f++)
+                {
+                    var a = Model.Asientos.FirstOrDefault(x => x.Fila == f && x.Lado == "D");
+                    if (a == null) { <div class="asiento asiento-vacio"></div> }
+                    else { <div class="asiento @a.ClaseEstado" title="@a.Ubicacion">@a.Codigo <small>@a.EstadoTexto</small></div> }
+                }
+            </div>
+            <div class="avion-pasillo">PASILLO</div>
+            <div class="avion-fila">
+                @for (int f = 1; f <= filas; f++)
+                {
+                    var a = Model.Asientos.FirstOrDefault(x => x.Fila == f && x.Lado == "I");
+                    if (a == null) { <div class="asiento @(f == 1 ? "asiento-puerta" : "asiento-vacio")">@(f == 1 ? "Puerta" : "")</div> }
+                    else { <div class="asiento @a.ClaseEstado" title="@a.Ubicacion">@a.Codigo <small>@a.EstadoTexto</small></div> }
+                }
+            </div>
+            <div class="avion-rotulo mt-2">Lado izquierdo (I) · Cola ▶</div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <ul>
+            <li><span class="badge badge-libre">Verde · Disponible</span> @Model.Asientos.Count(a => a.EstadoVisual == "DISPONIBLE")</li>
+            <li><span class="badge badge-reservado">Morado · Reservado (pendiente de pago)</span> @Model.Asientos.Count(a => a.EstadoVisual == "RESERVADO")</li>
+            <li><span class="badge badge-ocupado">Rojo · Ocupado (compra pagada)</span> @Model.Asientos.Count(a => a.EstadoVisual == "OCUPADO")</li>
+        </ul>
+        <p class="text-muted small">Disponibilidad calculada a las @ViewBag.Corte. Se vuelve a verificar al confirmar.</p>
+        @if (motivo != null)
+        {
+            <div class="alert alert-warning">@motivo</div>
+        }
+        <a asp-action="Disponibilidad" asp-route-id="@Model.Id" asp-route-pasajeros="@ViewBag.Pasajeros" class="btn btn-outline-secondary">Actualizar disponibilidad</a>
+        @if (motivo == null)
+        {
+            <a asp-controller="Reservas" asp-action="SeleccionAsiento" asp-route-id="@Model.Id" asp-route-pasajeros="@ViewBag.Pasajeros" class="btn btn-primary">Continuar</a>
+        }
+        <a href="javascript:history.back()" class="btn btn-link">Regresar</a>
+    </div>
+</div>

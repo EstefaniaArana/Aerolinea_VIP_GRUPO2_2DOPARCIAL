@@ -1,0 +1,47 @@
+@model Reserva
+@{
+    ViewData["Title"] = "Detalle de reserva";
+    string? motivo = ViewBag.Motivo;
+}
+
+<h1>Reserva @Model.CodigoReserva</h1>
+<dl class="row">
+    <dt class="col-sm-3">Estado</dt><dd class="col-sm-9"><span class="badge @Reloj.ClaseEstado(Model.Estado)">@Reloj.Bonito(Model.Estado)</span></dd>
+    <dt class="col-sm-3">Usuario (AspNetUsers)</dt><dd class="col-sm-9"><small>@Model.UsuarioId</small></dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.FechaCreacion)</dt><dd class="col-sm-9">@Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.FechaExpiracion)</dt><dd class="col-sm-9">@Model.VenceTexto</dd>
+    <dt class="col-sm-3">Compra</dt><dd class="col-sm-9">@Model.EstadoCompra @(Model.Compra != null ? "· " + Model.Compra.ImporteTexto : "")</dd>
+</dl>
+
+<table class="table table-sm">
+    <thead><tr><th>Pasajero</th><th>Documento</th><th>Vuelo</th><th>Asiento</th><th>Importe</th><th>Estado</th><th>Check-in</th></tr></thead>
+    <tbody>
+        @foreach (var a in Model.Asignaciones)
+        {
+            <tr>
+                <td>@a.Pasajero?.NombreCompleto</td>
+                <td>@a.Pasajero?.NumeroDocumento</td>
+                <td>@a.Vuelo?.Texto</td>
+                <td>@a.AsientoTexto</td>
+                <td>@a.ImporteTexto</td>
+                <td>@Reloj.Bonito(a.Estado)</td>
+                <td>@a.CheckInTexto</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (motivo == null)
+{
+    <form asp-controller="Reservas" asp-action="Cancelar" method="post" class="card card-body mb-3">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <label for="motivo" class="form-label">Motivo de cancelación (10 a 300 caracteres) *</label>
+        <textarea id="motivo" name="motivo" class="form-control mb-2" required minlength="10" maxlength="300"></textarea>
+        <button type="submit" class="btn btn-danger w-auto" data-confirmar="¿Cancelar la reserva?">Cancelar reserva</button>
+    </form>
+}
+else
+{
+    <p class="text-muted">@motivo</p>
+}
+<a asp-action="Index" class="btn btn-link">Volver a la lista</a>

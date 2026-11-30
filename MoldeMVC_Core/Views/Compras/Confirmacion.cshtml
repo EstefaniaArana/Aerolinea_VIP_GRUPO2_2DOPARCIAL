@@ -1,0 +1,53 @@
+@model Reserva
+@{
+    ViewData["Title"] = "Confirmación";
+    DateTime ahora = ViewBag.Ahora;
+}
+
+@* PANTALLA 12: confirmación de la compra (muestra el estado REAL) *@
+<h1>Reserva @Model.CodigoReserva</h1>
+
+@if (Model.Compra?.EstaPagada == true)
+{
+    <div class="alert alert-success">Compra <strong>pagada</strong>. Su reserva está confirmada.</div>
+}
+else if (Model.Estado == "PENDIENTE")
+{
+    <div class="alert alert-warning">La reserva está <strong>pendiente de pago</strong>: no está confirmada como pagada. Vence: @Model.VenceTexto.</div>
+}
+else
+{
+    <div class="alert alert-secondary">Estado de la reserva: @Reloj.Bonito(Model.Estado).</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Ruta</dt><dd class="col-sm-9">@Model.RutaTexto · @Model.FechaViajeTexto</dd>
+    <dt class="col-sm-3">Pasajeros</dt><dd class="col-sm-9">@Model.CantidadPasajeros</dd>
+    <dt class="col-sm-3">Total</dt><dd class="col-sm-9">@Model.TotalTexto</dd>
+    <dt class="col-sm-3">Compra</dt><dd class="col-sm-9">@Model.EstadoCompra</dd>
+</dl>
+
+@if (Model.Compra != null)
+{
+    <h2 class="h5">Pagos</h2>
+    <table class="table table-sm">
+        <thead><tr><th>Fecha</th><th>Método</th><th>Tarjeta</th><th>Operación</th><th>Resultado</th></tr></thead>
+        <tbody>
+            @foreach (var p in Model.Compra.Pagos)
+            {
+                <tr><td>@p.FechaPago.ToString("dd/MM/yyyy HH:mm")</td><td>@Reloj.Bonito(p.MetodoPago)</td><td>@p.MarcaTarjeta **** @p.UltimosCuatroDigitos</td><td>@p.CodigoOperacion</td><td><span class="badge @Reloj.ClaseEstado(p.Estado)">@Reloj.Bonito(p.Estado)</span></td></tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-controller="Reservas" asp-action="Gestionar" asp-route-id="@Model.Id" class="btn btn-outline-primary">Ver reserva</a>
+@if (Model.PuedePagar(ahora))
+{
+    <a asp-action="Pagar" asp-route-id="@Model.Id" class="btn btn-vip">Pagar ahora</a>
+}
+@if (Model.Compra?.Comprobantes.Count > 0)
+{
+    <a asp-controller="Comprobantes" asp-action="Index" asp-route-codigo="@Model.CodigoReserva" class="btn btn-outline-secondary">Consultar comprobante</a>
+}
+<a asp-controller="Home" asp-action="Index" class="btn btn-link">Volver al inicio</a>

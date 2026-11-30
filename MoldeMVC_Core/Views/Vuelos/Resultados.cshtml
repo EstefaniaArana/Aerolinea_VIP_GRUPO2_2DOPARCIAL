@@ -1,0 +1,66 @@
+@model List<Vuelo>
+@{
+    ViewData["Title"] = "Resultados";
+    DateTime ahora = ViewBag.Ahora;
+    int pasajeros = ViewBag.Pasajeros;
+}
+
+@* PANTALLA 6: resultados y horarios *@
+<h1>Resultados de vuelos</h1>
+<p class="lead">@ViewBag.Resumen</p>
+
+<form asp-action="Resultados" method="get" class="row g-2 align-items-end mb-3">
+    <input type="hidden" name="origen" value="@ViewBag.Origen" />
+    <input type="hidden" name="destino" value="@ViewBag.Destino" />
+    <input type="hidden" name="fecha" value="@ViewBag.Fecha" />
+    <input type="hidden" name="pasajeros" value="@pasajeros" />
+    <div class="col-auto">
+        <label for="horario" class="form-label">Franja horaria</label>
+        <select id="horario" name="horario" class="form-select" asp-items="ViewBag.Horarios"><option value="">Todas</option></select>
+    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Filtrar</button></div>
+    <div class="col-auto"><a asp-action="Buscar" asp-route-origen="@ViewBag.Origen" asp-route-destino="@ViewBag.Destino" class="btn btn-link">Cambiar búsqueda</a></div>
+</form>
+
+@if (ViewBag.Info != null)
+{
+    <div class="alert alert-info" role="status">@ViewBag.Info</div>
+}
+
+<div class="row g-3">
+    @foreach (var v in Model)
+    {
+        string? motivo = v.MotivoNoVendible(pasajeros, ahora);
+        <div class="col-lg-6">
+            <div class="card tarjeta-vip h-100">
+                <div class="card-body">
+                    <h2 class="h5">@v.HorarioTexto · @v.RutaTexto <small class="text-muted">@v.Codigo</small></h2>
+                    <p class="mb-1">@v.CiudadesTexto · @v.AeronaveTexto</p>
+                    @if (v.Conexion != null)
+                    {
+                        <p class="mb-1"><strong>Escala:</strong> @v.Conexion.HorarioTexto · @v.Conexion.RutaTexto (@v.Conexion.Codigo)</p>
+                    }
+                    <p class="mb-2">
+                        Precio por pasajero: <strong>@(v.Conexion == null ? v.PrecioTexto : "$ " + (v.Precio + v.Conexion.Precio).ToString("N2"))</strong>
+                        <span class="badge @v.ClaseDisponibilidad ms-2">Disponibles: @v.DisponibilidadTexto</span>
+                        <span class="badge @Reloj.ClaseEstado(v.Estado)">@Reloj.Bonito(v.Estado)</span>
+                    </p>
+                    @if (motivo != null)
+                    {
+                        <p class="text-danger mb-2">@motivo</p>
+                    }
+                    else if (v.AsientosDisponibles <= 3)
+                    {
+                        <p class="text-warning mb-2">Quedan pocos asientos.</p>
+                    }
+                    <a asp-action="Disponibilidad" asp-route-id="@v.Id" asp-route-pasajeros="@pasajeros" class="btn btn-outline-primary btn-sm">Ver detalles</a>
+                    @if (motivo == null)
+                    {
+                        <a asp-controller="Reservas" asp-action="SeleccionAsiento" asp-route-id="@v.Id" asp-route-tramo2="@v.Conexion?.Id"
+                           asp-route-pasajeros="@pasajeros" class="btn btn-primary btn-sm">Seleccionar vuelo</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

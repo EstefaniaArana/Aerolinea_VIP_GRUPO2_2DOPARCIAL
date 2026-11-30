@@ -1,0 +1,39 @@
+@model Vuelo
+@{
+    ViewData["Title"] = "Modificar vuelo";
+}
+
+<h1>Modificar vuelo @Model.Codigo</h1>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="IdSql" />
+            <div class="mb-3">
+                <label asp-for="FechaOperacion" class="form-label"></label>
+                <input asp-for="FechaOperacion" class="form-control" />
+                <span asp-validation-for="FechaOperacion" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label for="frecuenciaIdSql" class="form-label">Ruta y frecuencia *</label>
+                <select id="frecuenciaIdSql" name="frecuenciaIdSql" class="form-select" asp-items="ViewBag.Frecuencias" required><option value="">Seleccione</option></select>
+            </div>
+            <div class="mb-3">
+                <label for="aeronaveId" class="form-label">Aeronave</label>
+                <select id="aeronaveId" name="aeronaveId" class="form-select" asp-items="ViewBag.Aeronaves"><option value="">Sin aeronave (no se vende)</option></select>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Estado" class="form-label"></label>
+                <select asp-for="Estado" class="form-select" asp-items="ViewBag.Estados"></select>
+            </div>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a asp-action="Index" class="btn btn-link">Volver a la lista</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

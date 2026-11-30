@@ -1,0 +1,29 @@
+@model List<Aeronave>
+@{
+    ViewData["Title"] = "Aeronaves";
+    var futuros = (Dictionary<string, int>)ViewBag.VuelosFuturos;
+}
+
+@* PANTALLA 19: administración de aeronaves *@
+<h1>Aeronaves</h1>
+<p><a asp-action="Create" class="btn btn-primary">Registrar aeronave</a></p>
+<table class="table">
+    <thead><tr><th>@Html.DisplayNameFor(m => m[0].Matricula)</th><th>Modelo</th><th>Capacidad</th><th>@Html.DisplayNameFor(m => m[0].Estado)</th><th>Vuelos futuros</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Matricula</td>
+                <td>@item.Modelo.Fabricante @item.Modelo.Nombre</td>
+                <td>@item.Modelo.CapacidadAsientos</td>
+                <td><span class="badge @Reloj.ClaseEstado(item.Estado)">@Reloj.Bonito(item.Estado)</span></td>
+                <td>@futuros.GetValueOrDefault(item.Id ?? "")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id">Modificar estado</a> |
+                    <a asp-action="Details" asp-route-id="@item.Id">Revisar asignaciones</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

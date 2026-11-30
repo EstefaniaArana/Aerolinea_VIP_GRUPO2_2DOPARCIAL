@@ -1,0 +1,55 @@
+@model Itinerario
+@{
+    ViewData["Title"] = "Editar itinerario";
+    var vuelos = (List<SelectListItem>)ViewBag.Vuelos;
+    var elegidos = (List<string>)ViewBag.Seleccionados;
+}
+
+<h1>Editar itinerario</h1>
+<hr />
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Edit">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="IdSql" />
+            <div class="mb-3">
+                <label asp-for="Referencia" class="form-label"></label>
+                <input asp-for="Referencia" class="form-control" />
+                <span asp-validation-for="Referencia" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label"></label>
+                <input asp-for="Nombre" class="form-control" />
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Estado" class="form-label"></label>
+                <select asp-for="Estado" class="form-select">
+                    <option value="ACTIVO">ACTIVO</option>
+                    <option value="INACTIVO">INACTIVO</option>
+                </select>
+            </div>
+            @for (int i = 0; i < 4; i++)
+            {
+                string actual = i < elegidos.Count ? elegidos[i] : "";
+                <div class="mb-2">
+                    <label for="tramo@(i)" class="form-label">Tramo @(i + 1) @(i == 0 ? "*" : "(opcional)")</label>
+                    <select id="tramo@(i)" name="vuelosIds" class="form-select">
+                        <option value="">—</option>
+                        @foreach (var v in vuelos)
+                        {
+                            <option value="@v.Value" selected="@(v.Value == actual)">@v.Text</option>
+                        }
+                    </select>
+                </div>
+            }
+            <button type="submit" class="btn btn-primary mt-2">Guardar</button>
+            <a asp-action="Index" class="btn btn-link mt-2">Volver a la lista</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

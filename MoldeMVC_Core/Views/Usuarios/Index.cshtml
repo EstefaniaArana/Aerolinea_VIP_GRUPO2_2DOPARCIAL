@@ -1,0 +1,43 @@
+@using Microsoft.AspNetCore.Identity
+@model List<IdentityUser>
+@{
+    ViewData["Title"] = "Usuarios";
+    var roles = (Dictionary<string, string>)ViewBag.Roles;
+}
+
+@* PANTALLA 20: gestión de usuarios (SQL Server - Identity) *@
+<h1>Usuarios</h1>
+
+<div class="d-flex justify-content-between mb-3">
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        <input name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Usuario o correo" aria-label="Buscar" />
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+    </form>
+    @* Registro restringido: el admin/superusuario crea cuentas con rol desde la página de registro *@
+    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary">Crear usuario</a>
+</div>
+
+<table class="table table-hover align-middle">
+    <thead><tr><th>Usuario</th><th>Correo</th><th>Roles</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.UserName</td>
+                <td>@u.Email</td>
+                <td>@roles.GetValueOrDefault(u.Id)</td>
+                <td class="text-nowrap">
+                    <a asp-controller="Roles" asp-action="Asignar" asp-route-usuarioId="@u.Id" class="btn btn-sm btn-outline-primary">Roles</a>
+                    <a asp-action="Historial" asp-route-id="@u.Id" class="btn btn-sm btn-outline-secondary">Historial</a>
+                    @if (User.IsInRole(RolesSistema.Superusuario))
+                    {
+                        <form asp-action="Eliminar" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@u.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger" data-confirmar="¿Eliminar el usuario @u.UserName?">Eliminar</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

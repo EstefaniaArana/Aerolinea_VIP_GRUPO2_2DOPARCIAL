@@ -1,0 +1,58 @@
+@model Ruta
+@{
+    ViewData["Title"] = "Editar ruta";
+}
+
+<h1>Editar ruta</h1>
+<hr />
+<form asp-action="Edit">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="IdSql" />
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <label asp-for="Origen.AeropuertoId" class="form-label">Origen *</label>
+            <select asp-for="Origen.AeropuertoId" class="form-select" asp-items="ViewBag.Aeropuertos"><option value="">Seleccione</option></select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Destino.AeropuertoId" class="form-label">Destino *</label>
+            <select asp-for="Destino.AeropuertoId" class="form-select" asp-items="ViewBag.Aeropuertos"><option value="">Seleccione</option></select>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="TarifaReferencial" class="form-label"></label>
+            <input asp-for="TarifaReferencial" class="form-control" />
+            <span asp-validation-for="TarifaReferencial" class="text-danger"></span>
+        </div>
+        <div class="col-md-2 form-check mt-5">
+            <input asp-for="Activa" class="form-check-input" />
+            <label asp-for="Activa" class="form-check-label"></label>
+        </div>
+    </div>
+
+    <h2 class="h5">Frecuencias (día y horario autorizados)</h2>
+    <table class="table table-sm w-auto">
+        <thead><tr><th>Id</th><th>Día</th><th>Salida</th><th>Llegada</th><th>Activa</th></tr></thead>
+        <tbody>
+            @for (int i = 0; i < Model.Frecuencias.Count; i++)
+            {
+                <tr>
+                    <td>@Model.Frecuencias[i].IdSql<input type="hidden" asp-for="Frecuencias[i].IdSql" /></td>
+                    <td><select asp-for="Frecuencias[i].DiaSemana" class="form-select" asp-items="ViewBag.Dias"><option value="0">(quitar)</option></select></td>
+                    <td><input asp-for="Frecuencias[i].HoraSalida" type="time" class="form-control" value="@Ruta.Hora(Model.Frecuencias[i].HoraSalida)" /></td>
+                    <td><input asp-for="Frecuencias[i].HoraLlegada" type="time" class="form-control" value="@Ruta.Hora(Model.Frecuencias[i].HoraLlegada)" /></td>
+                    <td><input asp-for="Frecuencias[i].Activa" class="form-check-input" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p class="text-muted small">Para quitar una frecuencia elija "(quitar)". Desactivarla evita que se programen vuelos nuevos con ella.</p>
+    <button type="submit" name="agregarFila" value="true" formnovalidate class="btn btn-outline-secondary btn-sm mb-3">+ Agregar frecuencia</button>
+    <div>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a asp-action="Index" class="btn btn-link">Volver a la lista</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

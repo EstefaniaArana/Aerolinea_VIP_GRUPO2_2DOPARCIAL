@@ -1,0 +1,38 @@
+@model Vuelo
+@{
+    ViewData["Title"] = "Crear vuelo";
+}
+
+<h1>Crear vuelo</h1>
+<p class="text-muted">La fecha debe coincidir con el día de la frecuencia (RT-02) y la aeronave no puede tener otro vuelo en el mismo horario (RT-03).</p>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="mb-3">
+                <label asp-for="FechaOperacion" class="form-label"></label>
+                <input asp-for="FechaOperacion" class="form-control" />
+                <span asp-validation-for="FechaOperacion" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label for="frecuenciaIdSql" class="form-label">Ruta y frecuencia *</label>
+                <select id="frecuenciaIdSql" name="frecuenciaIdSql" class="form-select" asp-items="ViewBag.Frecuencias" required><option value="">Seleccione</option></select>
+            </div>
+            <div class="mb-3">
+                <label for="aeronaveId" class="form-label">Aeronave</label>
+                <select id="aeronaveId" name="aeronaveId" class="form-select" asp-items="ViewBag.Aeronaves"><option value="">Sin aeronave (no se vende)</option></select>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Estado" class="form-label"></label>
+                <select asp-for="Estado" class="form-select" asp-items="ViewBag.Estados"></select>
+            </div>
+            <button type="submit" class="btn btn-primary">Crear</button>
+            <a asp-action="Index" class="btn btn-link">Volver a la lista</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

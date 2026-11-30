@@ -1,0 +1,38 @@
+@using Microsoft.AspNetCore.Identity
+@model List<IdentityRole>
+@{
+    ViewData["Title"] = "Gestión de roles";
+    var conteo = (Dictionary<string, int>)ViewBag.Conteo;
+    bool esSuper = User.IsInRole(RolesSistema.Superusuario);
+}
+
+@* MOD-11: gestión de roles *@
+<h1>Gestión de roles</h1>
+@if (esSuper)
+{
+    <p><a asp-action="Create" class="btn btn-primary">Crear rol</a></p>
+}
+<table class="table">
+    <thead><tr><th>Rol</th><th>Usuarios asignados</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.Name</td>
+                <td>@conteo.GetValueOrDefault(r.Id)</td>
+                <td>
+                    @if (esSuper && !RolesSistema.Todos.Contains(r.Name))
+                    {
+                        <a asp-action="Edit" asp-route-id="@r.Id">Editar</a> <span>|</span>
+                        <a asp-action="Delete" asp-route-id="@r.Id">Eliminar</a>
+                    }
+                    else
+                    {
+                        <span class="text-muted small">Rol del sistema</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<p class="text-muted">Para asignar o quitar roles a un usuario: <a asp-controller="Usuarios" asp-action="Index">Usuarios</a> &gt; Roles.</p>

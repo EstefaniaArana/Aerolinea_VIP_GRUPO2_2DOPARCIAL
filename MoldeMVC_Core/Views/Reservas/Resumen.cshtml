@@ -1,0 +1,48 @@
+@model List<Asignacion>
+@{
+    ViewData["Title"] = "Reserva de pasajes";
+    decimal total = ViewBag.Total ?? 0m;
+}
+
+@* PANTALLA 10: reserva de pasajes (resumen y confirmación) *@
+<h1>Confirmar reserva</h1>
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger" role="alert">@ViewBag.Error</div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr><th>Pasajero</th><th>Documento</th><th>Vuelo</th><th>Asiento</th><th class="text-end">Importe</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td>@a.Pasajero?.NombreCompleto</td>
+                <td>@a.Pasajero?.NumeroDocumento</td>
+                <td>@a.Vuelo?.Texto</td>
+                <td>@a.AsientoTexto</td>
+                <td class="text-end">@a.ImporteTexto</td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr><th colspan="4">Total</th><th class="text-end">$ @total.ToString("N2")</th></tr>
+    </tfoot>
+</table>
+
+<div class="alert alert-info">
+    La reserva queda <strong>PENDIENTE</strong> y sus asientos se bloquean <strong>@Reserva.MinutosExpiracion minutos</strong>.
+    Si no se paga en ese tiempo expira y los asientos se liberan. Una reserva no está pagada hasta que el pago sea aprobado.
+</div>
+
+<form asp-action="Confirmar" method="post" class="un-envio">
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="acepta" name="acepta" value="true" />
+        <label class="form-check-label" for="acepta">Acepto las condiciones de la reserva y la política de cancelación.</label>
+    </div>
+    <button type="submit" name="accion" value="pagar" class="btn btn-vip">Confirmar y pagar</button>
+    <button type="submit" name="accion" value="reservar" class="btn btn-primary">Confirmar reserva</button>
+    <a href="javascript:history.back()" class="btn btn-link">Volver a modificar</a>
+</form>

@@ -1,0 +1,39 @@
+@model List<Pasajero>
+@{
+    ViewData["Title"] = "Pasajeros";
+}
+
+@* PANTALLA 20: pasajeros *@
+<h1>Pasajeros</h1>
+<div class="d-flex justify-content-between mb-3">
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        <input name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Nombre, apellido o documento" aria-label="Buscar" />
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+    </form>
+    <a asp-action="Create" class="btn btn-primary">Crear nuevo</a>
+</div>
+<table class="table table-hover">
+    <thead>
+        <tr><th>Pasajero</th><th>Documento</th><th>Edad</th><th>@Html.DisplayNameFor(m => m[0].Correo)</th><th>@Html.DisplayNameFor(m => m[0].Telefono)</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.NombreCompleto</td>
+                <td>@item.DocumentoTexto</td>
+                <td>@item.EdadTexto</td>
+                <td>@item.CorreoTexto</td>
+                <td>@item.TelefonoTexto</td>
+                <td class="text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |
+                    <a asp-action="Details" asp-route-id="@item.Id">Detalle</a>
+                    @if (User.IsInRole(RolesSistema.Superusuario) || User.IsInRole(RolesSistema.Administrador))
+                    {
+                        <span>|</span> <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

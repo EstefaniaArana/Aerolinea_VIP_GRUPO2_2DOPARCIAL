@@ -1,0 +1,17 @@
+@model Ruta
+@{
+    ViewData["Title"] = "Eliminar ruta";
+}
+
+<h1>Eliminar ruta</h1>
+<h3 class="h5">¿Seguro que desea eliminar la ruta @Model.TextoLargo?</h3>
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.TarifaReferencial)</dt><dd class="col-sm-9">@Model.TarifaTexto</dd>
+    <dt class="col-sm-3">Días</dt><dd class="col-sm-9">@Model.DiasTexto</dd>
+</dl>
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-link">Volver a la lista</a>
+</form>

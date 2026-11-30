@@ -1,0 +1,19 @@
+@model Vuelo
+@{
+    ViewData["Title"] = "Eliminar vuelo";
+}
+
+<h1>Eliminar vuelo</h1>
+<h3 class="h5">¿Seguro que desea eliminar el vuelo @Model.Codigo?</h3>
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">Fecha</dt><dd class="col-sm-9">@Model.FechaTexto @Model.HorarioTexto</dd>
+    <dt class="col-sm-3">Ruta</dt><dd class="col-sm-9">@Model.RutaTexto</dd>
+    <dt class="col-sm-3">Aeronave</dt><dd class="col-sm-9">@Model.AeronaveTexto</dd>
+</dl>
+<p class="text-muted">Si el vuelo tiene reservas no se elimina: cámbielo a estado Cancelado.</p>
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-link">Volver a la lista</a>
+</form>

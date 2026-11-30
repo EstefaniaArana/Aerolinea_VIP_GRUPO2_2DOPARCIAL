@@ -1,0 +1,20 @@
+@model Itinerario
+@{
+    ViewData["Title"] = "Detalle de itinerario";
+}
+
+@* RF-052: itinerario con todos sus tramos en el orden correcto *@
+<h1>@Model.Referencia</h1>
+<p class="lead">@Model.Nombre · <span class="badge @Reloj.ClaseEstado(Model.Estado)">@Reloj.Bonito(Model.Estado)</span></p>
+<table class="table">
+    <thead><tr><th>Tramo</th><th>Vuelo</th><th>Fecha</th><th>Ruta</th><th>Horario</th><th>Aeronave</th></tr></thead>
+    <tbody>
+        @for (int i = 0; i < Model.Vuelos.Count; i++)
+        {
+            var v = Model.Vuelos[i];
+            <tr><td>@(i + 1)</td><td>@v.Codigo</td><td>@v.FechaTexto</td><td>@v.CiudadesTexto</td><td>@v.HorarioTexto</td><td>@v.AeronaveTexto</td></tr>
+        }
+    </tbody>
+</table>
+<a asp-action="Edit" asp-route-id="@Model.Id">Editar</a> |
+<a asp-action="Index">Volver a la lista</a>

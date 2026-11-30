@@ -1,0 +1,69 @@
+﻿@model List<Ruta>
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+@* PANTALLA 1: página de inicio *@
+<div class="hero-vip mb-4">
+    <h1>Vuela a tu próximo destino</h1>
+    <p class="lead mb-0">Viajes privados en Embraer Phenom 300E con atención personalizada. Solo 7 asientos por vuelo.</p>
+</div>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-warning" role="alert">@ViewBag.Error</div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h3 mb-3">Encuentra tu vuelo</h2>
+        <div id="errores" class="alert alert-danger" role="alert" style="display:none;"></div>
+        <form id="formBusqueda" asp-controller="Vuelos" asp-action="Resultados" method="get"
+              data-destinos-url="@Url.Action("Destinos", "Vuelos")" data-hoy="@ViewBag.Hoy" data-destino-inicial="">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="origen" class="form-label">Origen *</label>
+                    <select id="origen" name="origen" class="form-select" asp-items="ViewBag.Origenes"></select>
+                </div>
+                <div class="col-md-3">
+                    <label for="destino" class="form-label">Destino *</label>
+                    <select id="destino" name="destino" class="form-select"><option value="">Seleccionar destino</option></select>
+                </div>
+                <div class="col-md-3">
+                    <label for="fecha" class="form-label">Fecha de salida *</label>
+                    <input type="date" id="fecha" name="fecha" class="form-control" min="@ViewBag.Hoy" />
+                </div>
+                <div class="col-md-3">
+                    <label for="pasajeros" class="form-label">Pasajeros * (1 a 7)</label>
+                    <input type="number" id="pasajeros" name="pasajeros" class="form-control" min="1" max="7" value="1" />
+                </div>
+            </div>
+            @* Iniciar sesión y Registrarse ya están en el navbar (_LoginPartial) *@
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary btn-lg">Buscar vuelos</button>
+                <button type="button" id="btnLimpiar" class="btn btn-link btn-lg text-dark text-decoration-none">Limpiar filtros</button>
+            </div>
+            <p class="text-muted mt-3 mb-0">Horarios sujetos a la programación establecida y disponibilidad real.</p>
+        </form>
+    </div>
+</div>
+
+<h2 class="h4">Nuestros destinos</h2>
+<div class="row g-3">
+    @foreach (var ruta in Model.Where(r => r.Origen.CodigoIATA == "UIO" || r.Destino.CodigoIATA == "GPS"))
+    {
+        <div class="col-md-4 col-sm-6">
+            <div class="card tarjeta-vip h-100">
+                <div class="card-body">
+                    <h3 class="h5">@ruta.TextoLargo</h3>
+                    <p class="mb-1">@ruta.DiasTexto</p>
+                    <p class="text-muted mb-0">Desde @ruta.TarifaTexto por pasajero</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/busqueda.js" asp-append-version="true"></script>
+}

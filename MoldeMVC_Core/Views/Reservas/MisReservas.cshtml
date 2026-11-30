@@ -1,0 +1,56 @@
+@model List<Reserva>
+@{
+    ViewData["Title"] = "Mis reservas";
+    DateTime ahora = ViewBag.Ahora;
+}
+
+@* PANTALLA 13: consulta de reservas del cliente *@
+<h1>Mis reservas</h1>
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-warning">@ViewBag.Error</div>
+}
+
+<form asp-action="MisReservas" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-auto"><label class="form-label" for="desde">Desde</label><input type="date" id="desde" name="desde" value="@ViewBag.Desde" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label" for="hasta">Hasta</label><input type="date" id="hasta" name="hasta" value="@ViewBag.Hasta" class="form-control" /></div>
+    <div class="col-auto">
+        <label class="form-label" for="estado">Estado</label>
+        <select id="estado" name="estado" class="form-select" asp-items="ViewBag.Estados"><option value="">Todos</option></select>
+    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Filtrar</button></div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">No tiene reservas con esos filtros. <a asp-controller="Vuelos" asp-action="Buscar">Buscar vuelos</a></p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead><tr><th>Código</th><th>Viaje</th><th>Ruta</th><th>Pasajeros</th><th>Total</th><th>Reserva</th><th>Compra</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.CodigoReserva</td>
+                        <td>@r.FechaViajeTexto</td>
+                        <td>@r.RutaTexto</td>
+                        <td>@r.CantidadPasajeros</td>
+                        <td>@r.TotalTexto</td>
+                        <td><span class="badge @Reloj.ClaseEstado(r.Estado)">@Reloj.Bonito(r.Estado)</span></td>
+                        <td>@r.EstadoCompra</td>
+                        <td class="text-nowrap">
+                            <a asp-action="Gestionar" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Ver detalle</a>
+                            @if (r.PuedePagar(ahora))
+                            {
+                                <a asp-controller="Compras" asp-action="Pagar" asp-route-id="@r.Id" class="btn btn-sm btn-vip">Pagar (vence @r.VenceTexto)</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

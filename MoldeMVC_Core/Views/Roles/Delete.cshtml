@@ -1,0 +1,18 @@
+@using Microsoft.AspNetCore.Identity
+@model IdentityRole
+@{
+    ViewData["Title"] = "Eliminar rol";
+    int usuarios = ViewBag.Usuarios;
+}
+
+<h1>Eliminar rol</h1>
+<h3 class="h5">¿Seguro que desea eliminar el rol <strong>@Model.Name</strong>?</h3>
+@if (usuarios > 0)
+{
+    <div class="alert alert-warning">El rol tiene @usuarios usuario(s) asignados: no se puede eliminar.</div>
+}
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger" disabled="@(usuarios > 0)">Eliminar</button>
+    <a asp-action="Index" class="btn btn-link">Volver a la lista</a>
+</form>

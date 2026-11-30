@@ -1,0 +1,17 @@
+@model Pasajero
+@{
+    ViewData["Title"] = "Eliminar pasajero";
+}
+
+<h1>Eliminar pasajero</h1>
+<h3 class="h5">¿Seguro que desea eliminar a @Model.NombreCompleto?</h3>
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">Documento</dt><dd class="col-sm-9">@Model.DocumentoTexto</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Correo)</dt><dd class="col-sm-9">@Model.CorreoTexto</dd>
+</dl>
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-link">Volver a la lista</a>
+</form>

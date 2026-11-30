@@ -1,0 +1,30 @@
+@model List<Ruta>
+@{
+    ViewData["Title"] = "Rutas";
+}
+
+<h1>Rutas y frecuencias</h1>
+<p><a asp-action="Create" class="btn btn-primary">Crear nueva</a></p>
+<table class="table">
+    <thead>
+        <tr><th>Ruta</th><th>Ciudades</th><th>@Html.DisplayNameFor(m => m[0].TarifaReferencial)</th><th>Días de operación</th><th>Frecuencias</th><th>@Html.DisplayNameFor(m => m[0].Activa)</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Texto</td>
+                <td>@item.TextoLargo</td>
+                <td>@item.TarifaTexto</td>
+                <td>@item.DiasTexto</td>
+                <td>@item.Frecuencias.Count</td>
+                <td>@(item.Activa ? "Sí" : "No")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |
+                    <a asp-action="Details" asp-route-id="@item.Id">Detalle</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

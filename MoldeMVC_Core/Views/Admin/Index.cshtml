@@ -1,0 +1,74 @@
+@model List<Vuelo>
+@{
+    ViewData["Title"] = "Dashboard";
+    var flota = (List<Aeronave>)ViewBag.Flota;
+    var compras = (List<Compra>)ViewBag.ComprasRecientes;
+}
+
+@* PANTALLA 17 + MOD-12: panel del administrador con accesos funcionales e indicadores *@
+<h1>Panel del administrador</h1>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-auto"><label class="form-label" for="desde">Desde</label><input type="date" id="desde" name="desde" value="@ViewBag.Desde" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label" for="hasta">Hasta</label><input type="date" id="hasta" name="hasta" value="@ViewBag.Hasta" class="form-control" /></div>
+    <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Aplicar</button></div>
+</form>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="card tarjeta-vip"><div class="card-body"><div class="indicador">@Model.Count</div>Vuelos en el período</div></div></div>
+    <div class="col-6 col-md-3"><div class="card tarjeta-vip"><div class="card-body"><div class="indicador">@(((double)ViewBag.OcupacionPromedio).ToString("0"))%</div>Ocupación promedio</div></div></div>
+    <div class="col-6 col-md-3"><div class="card tarjeta-vip"><div class="card-body"><div class="indicador">@ViewBag.ReservasPendientes / @ViewBag.ReservasConfirmadas</div>Reservas pendientes / confirmadas</div></div></div>
+    <div class="col-6 col-md-3"><div class="card tarjeta-vip"><div class="card-body"><div class="indicador">$ @(((decimal)ViewBag.Ventas).ToString("N0"))</div>Ventas pagadas</div></div></div>
+</div>
+
+<h2 class="h5">Accesos</h2>
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a asp-controller="Vuelo" asp-action="Index" class="btn btn-primary">Administrar vuelos</a>
+    <a asp-controller="Itinerario" asp-action="Index" class="btn btn-primary">Itinerarios</a>
+    <a asp-controller="Aeronave" asp-action="Index" class="btn btn-primary">Gestionar aeronaves</a>
+    <a asp-controller="Ruta" asp-action="Index" class="btn btn-primary">Rutas</a>
+    <a asp-controller="Reserva" asp-action="Index" class="btn btn-primary">Consultar reservas</a>
+    <a asp-controller="Pasajero" asp-action="Index" class="btn btn-primary">Pasajeros</a>
+    <a asp-controller="Usuarios" asp-action="Index" class="btn btn-primary">Usuarios</a>
+    <a asp-controller="Roles" asp-action="Index" class="btn btn-primary">Gestión de roles</a>
+    <a asp-controller="Reportes" asp-action="Index" class="btn btn-primary">Reportes</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h2 class="h5">Ocupación de vuelos</h2>
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead><tr><th>Vuelo</th><th>Fecha</th><th>Ruta</th><th>Ocupación</th><th>Estado</th></tr></thead>
+                <tbody>
+                    @foreach (var v in Model.Take(15))
+                    {
+                        <tr>
+                            <td><a asp-controller="Vuelo" asp-action="Details" asp-route-id="@v.Id">@v.Codigo</a></td>
+                            <td>@v.FechaTexto @v.Salida.ToString("HH:mm")</td>
+                            <td>@v.RutaTexto</td>
+                            <td><span class="badge @v.ClaseDisponibilidad">@v.AsientosOcupados / @v.Capacidad</span></td>
+                            <td>@Reloj.Bonito(v.Estado)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <h2 class="h5">Estado de la flota</h2>
+        <ul class="list-group mb-4">
+            @foreach (var a in flota)
+            {
+                <li class="list-group-item d-flex justify-content-between">@a.Texto <span class="badge @Reloj.ClaseEstado(a.Estado)">@Reloj.Bonito(a.Estado)</span></li>
+            }
+        </ul>
+        <h2 class="h5">Compras recientes</h2>
+        <ul class="list-group">
+            @foreach (var c in compras)
+            {
+                <li class="list-group-item d-flex justify-content-between">@c.FechaCompra.ToString("dd/MM HH:mm") <span>@c.ImporteTexto</span></li>
+            }
+        </ul>
+    </div>
+</div>

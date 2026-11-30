@@ -1,0 +1,36 @@
+@model List<Reserva>
+@{
+    ViewData["Title"] = "Counter";
+}
+
+@* MOD-09: asistencia de counter (consulta autorizada) *@
+<h1>Atención de counter</h1>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-auto"><label for="codigo" class="form-label">Código de reserva</label><input id="codigo" name="codigo" value="@ViewBag.Codigo" class="form-control" /></div>
+    <div class="col-auto"><label for="documento" class="form-label">Documento del pasajero</label><input id="documento" name="documento" value="@ViewBag.Documento" class="form-control" /></div>
+    <div class="col-auto"><label for="estado" class="form-label">Estado</label><select id="estado" name="estado" class="form-select" asp-items="ViewBag.Estados"><option value="">Todos</option></select></div>
+    <div class="col-auto"><button type="submit" class="btn btn-primary">Consultar</button></div>
+</form>
+
+<table class="table table-hover align-middle">
+    <thead><tr><th>Código</th><th>Viaje</th><th>Ruta</th><th>Pasajeros</th><th>Total</th><th>Estado</th><th>Compra</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.CodigoReserva</td>
+                <td>@r.FechaViajeTexto</td>
+                <td>@r.RutaTexto</td>
+                <td>@string.Join(", ", r.Asignaciones.Select(a => a.Pasajero?.NombreCompleto).Distinct())</td>
+                <td>@r.TotalTexto</td>
+                <td><span class="badge @Reloj.ClaseEstado(r.Estado)">@Reloj.Bonito(r.Estado)</span></td>
+                <td>@r.EstadoCompra</td>
+                <td class="text-nowrap">
+                    <a asp-controller="Reservas" asp-action="Gestionar" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Gestionar</a>
+                    <a asp-controller="CheckIn" asp-action="Index" asp-route-codigo="@r.CodigoReserva" asp-route-documento="@r.Asignaciones.FirstOrDefault()?.Pasajero?.NumeroDocumento" class="btn btn-sm btn-outline-secondary">Check-in</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

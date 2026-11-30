@@ -1,0 +1,50 @@
+@model List<Vuelo>
+@{
+    ViewData["Title"] = "Reportes";
+    var compras = (Dictionary<string, int>)ViewBag.ComprasPorEstado;
+    var pagos = (Dictionary<string, int>)ViewBag.PagosPorEstado;
+    var porRuta = (Dictionary<string, double>)ViewBag.OcupacionPorRuta;
+}
+
+@* PANTALLA 21: consultas y reportes administrativos *@
+<h1>Reportes</h1>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-auto"><label class="form-label" for="desde">Desde</label><input type="date" id="desde" name="desde" value="@ViewBag.Desde" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label" for="hasta">Hasta</label><input type="date" id="hasta" name="hasta" value="@ViewBag.Hasta" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label" for="rutaId">Ruta</label><select id="rutaId" name="rutaId" class="form-select" asp-items="ViewBag.Rutas"><option value="">Todas</option></select></div>
+    <div class="col-auto"><button type="submit" class="btn btn-primary">Consultar</button></div>
+    <div class="col-auto"><a asp-action="Exportar" asp-route-desde="@ViewBag.Desde" asp-route-hasta="@ViewBag.Hasta" asp-route-rutaId="@ViewBag.RutaId" class="btn btn-outline-success">Exportar CSV</a></div>
+</form>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <h2 class="h6">Ocupación promedio por ruta</h2>
+        <table class="table table-sm">@foreach (var r in porRuta) { <tr><td>@r.Key</td><td class="text-end">@r.Value %</td></tr> }</table>
+    </div>
+    <div class="col-md-4">
+        <h2 class="h6">Compras del período</h2>
+        <table class="table table-sm">@foreach (var c in compras) { <tr><td>@Reloj.Bonito(c.Key)</td><td class="text-end">@c.Value</td></tr> }</table>
+        <p>Total vendido: <strong>$ @(((decimal)ViewBag.TotalVendido).ToString("N2"))</strong></p>
+    </div>
+    <div class="col-md-4">
+        <h2 class="h6">Pagos por resultado</h2>
+        <table class="table table-sm">@foreach (var p in pagos) { <tr><td>@Reloj.Bonito(p.Key)</td><td class="text-end">@p.Value</td></tr> }</table>
+    </div>
+</div>
+
+<h2 class="h5">Ocupación por vuelo</h2>
+<div class="table-responsive">
+    <table class="table table-striped table-sm">
+        <thead><tr><th>Vuelo</th><th>Fecha</th><th>Ruta</th><th>Horario</th><th>Aeronave</th><th>Ocupados</th><th>Disponibles</th><th>%</th><th>Estado</th></tr></thead>
+        <tbody>
+            @foreach (var v in Model)
+            {
+                <tr>
+                    <td>@v.Codigo</td><td>@v.FechaTexto</td><td>@v.RutaTexto</td><td>@v.HorarioTexto</td><td>@(v.Aeronave?.Matricula ?? "—")</td>
+                    <td>@v.AsientosOcupados</td><td>@v.AsientosDisponibles</td><td>@v.PorcentajeOcupacion %</td><td>@Reloj.Bonito(v.Estado)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

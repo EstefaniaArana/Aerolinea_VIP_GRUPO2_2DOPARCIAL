@@ -1,0 +1,59 @@
+/* Identidad visual Aerolínea VIP: azul oscuro, blanco, gris y acento dorado (11.4.1) */
+:root {
+    --vip-azul: #0b2545;
+    --vip-azul2: #13315c;
+    --vip-dorado: #c9a227;
+}
+
+html { font-size: 15px; position: relative; min-height: 100%; }
+@media (min-width: 768px) { html { font-size: 16px; } }
+body { margin-bottom: 70px; background: #f6f7f9; }
+
+.btn:focus, .btn:active:focus, .form-control:focus, .form-select:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--vip-dorado);
+}
+
+.navbar-vip { background-color: var(--vip-azul); }
+.navbar-vip .navbar-brand { color: var(--vip-dorado); font-weight: bold; letter-spacing: 1px; }
+.navbar-vip .nav-link { color: #fff; }
+.navbar-vip .nav-link:hover { color: var(--vip-dorado); }
+
+.btn-primary { background-color: var(--vip-azul2); border-color: var(--vip-azul2); }
+.btn-primary:hover { background-color: var(--vip-azul); border-color: var(--vip-dorado); }
+.btn-vip { background-color: var(--vip-dorado); color: var(--vip-azul); font-weight: bold; }
+
+.hero-vip { background: linear-gradient(120deg, var(--vip-azul), var(--vip-azul2)); color: #fff; border-radius: .75rem; padding: 3rem 2rem; }
+.hero-vip h1 { color: var(--vip-dorado); }
+.tarjeta-vip { border-top: 4px solid var(--vip-dorado); }
+.indicador { font-size: 2rem; font-weight: bold; color: var(--vip-azul); }
+
+/* ===== Mapa de asientos (vista horizontal del Phenom 300E) =====
+   Verde = disponible · Azul = elegido · Morado = reservado (pendiente de pago) · Rojo = ocupado (pagado)
+   El estado también se muestra con texto (accesibilidad) */
+.avion { border: 3px solid var(--vip-azul); border-radius: 48px; background: #f3f5f8; padding: 1rem 1.5rem; width: max-content; max-width: 100%; overflow-x: auto; }
+.avion-rotulo { font-size: .85rem; color: #555; text-align: center; margin: .25rem 0 .5rem; }
+.avion-fila { display: grid; grid-template-columns: repeat(var(--filas, 4), 112px); gap: .6rem; justify-content: center; }
+.avion-pasillo { background: #dde2ea; color: #555; letter-spacing: .35em; text-align: center; font-size: .8rem; padding: .3rem; margin: .7rem 0; }
+.asiento { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 78px; border-radius: .45rem; color: #fff; font-weight: bold; font-size: 1.35rem; border: 3px solid transparent; user-select: none; }
+.asiento small { font-weight: normal; font-size: .8rem; }
+.asiento input { position: absolute; opacity: 0; pointer-events: none; }
+.asiento-libre { background: #97c09c; cursor: pointer; }
+.asiento-libre:hover { background: #7fb386; }
+.asiento-elegido { background: #1565c0 !important; border-color: var(--vip-dorado); }
+.asiento-reservado { background: #6f42c1; cursor: not-allowed; }
+.asiento-ocupado { background: #dc3545; cursor: not-allowed; }
+.asiento-puerta { border: 2px dashed #999; color: #555; background: #fff; font-weight: normal; font-size: .85rem; }
+.asiento-vacio { visibility: hidden; }
+.asiento:has(input:focus-visible) { outline: 3px solid var(--vip-dorado); }
+.leyenda .badge { font-size: .85rem; padding: .45rem .55rem; }
+.badge-libre { background: #198754; } .badge-elegido { background: #0d6efd; }
+.badge-reservado { background: #6f42c1; } .badge-ocupado { background: #dc3545; }
+
+/* Pago: marcas de tarjeta como botones */
+.marca-tarjeta .btn { min-width: 110px; }
+
+.footer { position: absolute; bottom: 0; width: 100%; white-space: nowrap; line-height: 60px; background: #fff; }
+
+@media print {
+    .navbar-vip, .footer, .no-imprimir { display: none !important; }
+}
